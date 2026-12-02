@@ -14,9 +14,9 @@
 #define STD_GLBL_HPP
 
 // Version information.
-const std::string ARES_VERSION = "0.0.14-alpha";
-const std::string ARES_RELEASE = "R2";
-const std::string RELEASE_DATE = "2026-05-17";
+const std::string ARES_VERSION = "0.0.15-alpha";
+const std::string ARES_RELEASE = "R1";
+const std::string RELEASE_DATE = "2026-12-01";
 const std::string BRANCH = "STABLE";
 
 #include <termios.h>
@@ -71,6 +71,13 @@ namespace ARES{
             extern void execute_Ares_Automation(const std::vector<std::string> &args);
         }
         #endif
+        #ifdef __MODULE_NUTILS
+        namespace NETWORK {
+            extern void handle_networkPing(const std::vector<std::string> &args);
+            extern void handle_networkRequest(const std::vector<std::string> &args);
+            extern void handle_networkContentFetch(const std::vector<std::string> &args);
+        }
+        #endif
     }
     namespace SYSTEM
     {
@@ -100,6 +107,8 @@ namespace ARES{
     }
     namespace RTE
     {
+        // Format: {"\\COMMAND", "Description, usage and others"} -> HELP::HELP_DB["\\COMMAND"[&desc]];
+        inline std::unordered_map<std::string, std::string> RegisterCommands;
         namespace ENV {
             // Error handler // WIP.
             extern void handle_last_err(const std::vector<std::string> &args);
@@ -125,6 +134,7 @@ namespace ARES{
         extern void handle_halt(const std::vector<std::string> &args);
 
         namespace HELP {
+            extern void register_help_commands(const std::string &cmd, const std::string &desc);
 // Help Message Constant, for in case you MESS UP THE SYNTAX.
 // Read the docks ffs.
 const std::string HLPMSG =
@@ -144,6 +154,7 @@ const std::string HLPMSG =
     "-- For more information, use \\@HELP ALL --\n";
 // READ THE DOCS!!
             extern void handle_help(const std::vector<std::string> &args);
+            extern std::unordered_map<std::string, std::string> HELP_DB;
         }
         // Duspatcher map, that's it, this has all the commands so DON'T TOUCH IT!.
 #pragma once
@@ -177,6 +188,11 @@ std::unordered_map<std::string, CommandFunc> commands = {
                    // fucking logic, suck it up. - Lilly Aizawa.
     #ifdef __MODULE_AEX
     {"\\@AEX", ARES::MODULES::AEX::execute_Ares_Automation},
+    #endif
+    #ifdef __MODULE_NUTILS
+    {"\\@REACH", ARES::MODULES::NETWORK::handle_networkPing},
+    {"\\@REQUEST", ARES::MODULES::NETWORK::handle_networkRequest},
+    {"\\@FETCH", ARES::MODULES::NETWORK::handle_networkContentFetch},
     #endif
     {"\\@CTC", ARES::IO::clearTerminalContents},
     {"\\!?", ARES::RTE::ENV::handle_last_err},

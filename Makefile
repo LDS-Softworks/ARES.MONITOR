@@ -64,7 +64,7 @@ all: build
 # Please wrap your modules into a #ifdef __MODULE_%MODNAME%. to make this process easier.
 ALLWMOD:
 	@echo All modules will be built...
-	@make CFLAGS+=-D__MODULE_AEX CFLAGS+=-D__MODULE_ASC
+	@make CFLAGS+="-D__MODULE_AEX -D__MODULE_ASC -D__MODULE_NUTILS"
 
 ## Shared Library Object: ./bin/lib/libares.so
 ## Planned Use with WMF, but not yet implemented, this is a PLACEHOLDER for future implementation.

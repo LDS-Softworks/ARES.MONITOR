@@ -11,6 +11,7 @@
 #include "get_self_path.cpp"
 namespace ARES {
 namespace CORE {
+  using namespace ARES::CORE::HELP;
   /**
    * @brief Initializes the system by loading environment variables and setting up global state.
    * This function should be called at the very start of the program to ensure that all necessary
@@ -25,6 +26,21 @@ void init_system()
     size_t pos = entry.find('=');
     if (pos != std::string::npos) {
       ARES::RTE::ENV::internal_vars[entry.substr(0, pos)] = entry.substr(pos + 1);
+    }
+  }
+  // Register help commands from RegisterCommands map to HELP_DB for documentation.
+  for (
+    // Get each command and its description from the RegisterCommands map.
+    const auto &[cmd, desc] : ARES::RTE::RegisterCommands
+  ) {
+    // try to register the command in the HELP_DB, catching any exceptions that may occur.
+    try {
+      ARES::CORE::HELP::register_help_commands(cmd, desc);
+    } catch (const std::exception &e) {
+      // Put exception message into session_errors for debugging purposes.
+      session_errors.push_back("[HELP_DB]:[E]: [Failed to register command '" + cmd + "': " + std::string(e.what()) + "]");
+      last_error_code = 922; // Set last error code to indicate failure. 9=Internal, 2=Help, 2=Aggregate error.
+      global_err_ptr++;
     }
   }
   #ifdef __APPLE__
@@ -51,6 +67,12 @@ void init_system()
     global_err_ptr = (unsigned long long *)malloc(sizeof(unsigned long long));
     if (global_err_ptr)
       *global_err_ptr = 0;
+
+    // Setup init commands from the ARES::RTE::RegisterCommands Map.
+    // For each command in the RegisterCommands map, add it to the HELP_DB for help documentation.
+    for (const auto &[cmd, desc] : ARES::CORE::HELP::HELP_DB) {
+      ARES::RTE::RegisterCommands[cmd] = desc;
+    }
 }
 // Logic to check for memory cap
 void check_memory_integrity()

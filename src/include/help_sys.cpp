@@ -11,7 +11,7 @@
 // NAMESPACE: ARES -> CORE -> HELP : Help system for ARES Monitor.
 namespace ARES::CORE::HELP {
 // Database of Anti-POSIX commands
-const std::unordered_map<std::string, std::string> HELP_DB = {
+std::unordered_map<std::string, std::string> HELP_DB = {
     {"\\@WRITE", "Usage: \\@WRITE <\"text\"> [TO <\"file\">] or FROM "
                  "<\"file\"> [TO <\"file\">]"},
     {"\\@APPEND",
@@ -29,6 +29,8 @@ const std::unordered_map<std::string, std::string> HELP_DB = {
                   "<\"name\"> | FILE WITHEXT <\".ext\">]"},
     {"\\@EXEC", "Usage: \\@EXEC <\"binary\"> [args...] - Executes an external "
                 "POSIX binary."},
+    /// Now handled by the ARES::RTE::ENV::RegisterCommands map, which is a more dynamic way of handling this.
+    /*
     #ifdef __MODULE_AEX
     {"\\@AEX", "Usage: \\@AEX <\"script.ares\"> <TIMES <n>> - Executes an ARES "
                "(A)utomation (EX)ecution script with built-in syntax. made for "
@@ -37,6 +39,16 @@ const std::unordered_map<std::string, std::string> HELP_DB = {
      "Executes an automation script a certain number of times (up to around 5 "
      "times, this limit can change eventually.)"},
      #endif
+
+      #ifdef __MODULE_NUTILS
+     {"\\@REACH", "Usage: \\@REACH <\"url\"> [GET|POST|PUT|PATCH|DELETE] [FROM "
+                  "<\"data\"|@file>] [INTO <\"file\">] [REDIRECT] [DISCARD] [VERBOSE] - Pings a URL or IP address to check its reachability."},
+     {"\\@REQUEST", "Usage: \\@REQUEST <\"url\"> [GET|POST|PUT|PATCH|DELETE] "
+                    "[FROM <\"data\"|@file>] [INTO <\"file\">] [REDIRECT] "
+                    "[DISCARD] [VERBOSE] - Sends an HTTP request to a specified URL and displays the response."},
+     {"\\@FETCH", "Usage: \\@FETCH <\"url\"> [TO <\"file\">] [VERBOSE] - Fetches content from a specified URL and displays it."},
+     #endif
+    */
     {"\\@KILL", "Usage: \\@KILL [PID <id> | <\"name\">] - Forcefully "
                 "terminates a process."},
     {"\\@ENV",
@@ -98,7 +110,17 @@ const std::unordered_map<std::string, std::string> HELP_DB = {
      "available commands or when the help message is not needed. "
      "(Alternatively, you can mute it by using the file \"$HOME/.QUIET\". "
      "Simply by existing, the header will be skipped on boot.)"},
-    {"\\@CEL", "Usage: \\@CEL | Clears the session error log"}};
+    {"\\@CEL", "Usage: \\@CEL | Clears the session error log"}
+  };
+
+/**
+ * @brief Registers a help command and its description in the HELP_DB.
+ * @param cmd The command string to register.
+ * @param desc The description of the command (ASCII).
+ */
+void register_help_commands(const std::string &cmd, const std::string &desc) {
+  HELP_DB[cmd] = desc; // Register passed command into the help db.
+}
 
 void handle_help(const std::vector<std::string> &args) {
   // Case 1: @HELP ALL

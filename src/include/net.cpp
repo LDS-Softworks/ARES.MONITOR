@@ -20,9 +20,6 @@
 #include <unistd.h>
 #endif
 
-extern std::vector<std::string> session_errors;
-extern int last_error_code;
-
 /**
  * @brief LDS Network Utilities for ARES.MONITOR
  * @note  Command implementations are Linux-only. Requires -lssl -lcrypto.
@@ -30,13 +27,37 @@ extern int last_error_code;
  *        command map can reference it without ifdef guards at the call site.
  */
 namespace ARES {
-    extern bool has_flag(const std::vector<std::string> &args, const std::string &flag);
+bool has_flag(const std::vector<std::string> &args,
+              const std::string &flag) {
+  return std::find(args.begin(), args.end(), flag) != args.end();
+}
 namespace MODULES::NETWORK {
 
 #ifdef __MODULE_NUTILS
 using namespace ARES;
+using namespace ARES::CORE::HELP;
 // this kinda doesn't work on macOS Yet... and you kinda don't wanna remove this ifdef... just saying...
 #ifdef __linux__
+using namespace ARES::RTE;
+// Namespace scope can only hold declarations, so the registration runs as a
+// static initializer (before main, therefore before init_system() reads the map). this is a small bugfix from an issue i had with the way c++ handles initializers and assignation.
+[[maybe_unused]] static const bool nutils_help_registered = []() {
+  ARES::RTE::RegisterCommands.emplace("\\@REACH"  , "Usage: \\@REACH <\"url\"> "
+                                                  + "[GET|POST|PUT|PATCH|DELETE] "
+                                                  + "[FROM <\"data\"|@file>] [INTO <\"file\">] "
+                                                  + "[REDIRECT] [DISCARD] [VERBOSE]"
+                                                  + " - Pings a URL or IP address to check its reachability."
+                                      );
+  ARES::RTE::RegisterCommands.emplace("\\@REQUEST", "Usage: \\@REQUEST <\"url\">"
+                                                  + "[GET|POST|PUT|PATCH|DELETE] [FROM <\"data\"|@file>]"
+                                                  +" [INTO <\"file\">] [REDIRECT] [DISCARD] [VERBOSE] "
+                                                  + "- Sends an HTTP request to a specified URL and displays the response."
+                                      );
+  ARES::RTE::RegisterCommands.emplace("\\@FETCH"  , "Usage: \\@FETCH <\"url\"> [TO <\"file\">] "
+                                                  + "[VERBOSE] - Fetches content from a specified URL and displays it."
+                                      );
+  return true;
+}();
 
 struct ParsedURL {
   std::string scheme;

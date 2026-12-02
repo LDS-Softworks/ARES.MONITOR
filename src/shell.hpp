@@ -7,6 +7,22 @@
 #include "fs_ops.cpp"   // Include filesystem operations
 #include "help_sys.cpp" // help system, kinda important if you ask me... oh, or you might know this system better than me, in that case, delete it, i dare you mfkr, fs_ops.cpp depends on this.  -- Lilly Aizawa
 #include "runexternals.cpp" // for @ and \@EXEC. yes, i made it a different file, DEAL WITH IT.
+
+// Network Utilities Module.
+/*
+  If enabled, this module provides Network Related Utilities for ARES.MONITOR.
+  This includes the following commands:
+  - \@REACH: Ping a URL or IP address to check its reachability.
+  - \@REQUEST: Send an HTTP request to a specified URL and display the response.
+  - \@FETCH: Fetch content from a specified URL and display it.
+  These commands are only available if the __MODULE_NUTILS preprocessor directive is defined during compilation.
+  Either through:
+  - The Makefile with the ALLWMOD target, or by manually adding -D__MODULE_NUTILS to your CFLAGS.(CGLAGS+=-D__MODULE_NUTILS)
+ */
+#ifdef __MODULE_NUTILS
+#include "net.cpp"
+#endif
+
 #include "std_glbl.hpp"
 #include "system_ctrl.cpp"
 
@@ -15,6 +31,14 @@
 #include "hlt.cpp"
 
 // .ares scripting support.
+/*
+  If enabled, this module provides support for executing ARES Automation Execution eXtension (AEX) scripts.
+  This includes the following command:
+  - \@AEX: Execute AEX scripts directly from the ARES shell.
+  This command is only available if the __MODULE_AEX preprocessor directive is defined during compilation.
+  Either through:
+  - The Makefile with the ALLWMOD target, or by manually adding -D__MODULE_AEX to your CFLAGS.(CGLAGS+=-D__MODULE_AEX)
+ */
 #ifdef __MODULE_AEX
 #include "modules/AEX/ares.cpp" // ARES Automation Execution eXtension
 #endif

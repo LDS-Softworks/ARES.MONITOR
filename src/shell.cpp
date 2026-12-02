@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
         return last_error_code;
     }
     // Deadbrain simple checking for the quiet flag.
-  if (argc > 1 && argv[1] == std::string("\\QUIET") || argv[1] == "-q" || fs::exists(ARES::RTE::ENV::internal_vars["HOME"]+"/.QUIET")) {
+  if ((argc > 1 && (std::string(argv[1]) == "\\QUIET" || std::string(argv[1]) == "-q")) || fs::exists(ARES::RTE::ENV::internal_vars["HOME"]+"/.QUIET")) {
     // I compressed this into a single line... because i disliked the code clutter of 100 if checks for the same shit.
     // Now it all checks for either flags, or the file in a single if check, if any of those return true, we skip the help message, which is a bit of the point of
     // the quiet flag anyways.
@@ -77,7 +77,7 @@ int main(int argc, char *argv[]) {
   while (true) {
     // debug print.
     std::string prompt = "ARES &> "; // default prompt, if no prompt file is found.
-    printf("Checking for prompt file at: %s\n", default_prompt_file.string().c_str());
+    // printf("Checking for prompt file at: %s\n", default_prompt_file.string().c_str());
     if (fs::exists(default_prompt_file)) {
       std::ifstream prompt_file(default_prompt_file);
       if (prompt_file.is_open()) {

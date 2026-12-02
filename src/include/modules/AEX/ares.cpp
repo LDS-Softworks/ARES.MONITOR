@@ -1,4 +1,3 @@
-
 namespace ARES {
 #pragma once
 #include "std_glbl.hpp"
@@ -13,7 +12,16 @@ namespace ARES {
 namespace MODULES {
 namespace AEX {
 
-  std::string parserV = "0.0.14-alpha"; // New AEX Preinit Feature, Bumped version.
+  // Register the \@AEX command in the ARES::RTE::ENV::RegisterCommands map for help documentation.
+  [[maybe_unused]] static const bool aex_help_registered = []() {
+    ARES::RTE::RegisterCommands.emplace("\\@AEX"  , "Usage: \\@AEX <\"script.ares\"> <TIMES <n>>"
+                                                  + " - Executes an ARES (A)utomation (EX)ecution script with built-in syntax."
+                                                  + " made for automation and scripting."
+                                        );
+    return true;
+  }();
+
+  std::string parserV = "0.0.14-alpha"; // AEX Preinit Feature Implementation version.
   // BEFORE: 0.0.13-alpha
   // AFTER : 0.0.14-alpha
   std::string parser_rev = "2026-09-04"; // YY-MM-DD, i finally explained my fucking date format. apparently miracles happen.
