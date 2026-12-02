@@ -97,16 +97,13 @@ ___
 - [ARES::BOOTTIME::`%SHELL`](src/include/get_self_path.cpp#L16-25) : Now, ARES can find where this is installed by using `/proc/self/exe` on Linux (Linux Specific, needs tidying for macOS) before setting the [`SHELL`](src/include/core_sys.cpp#L27-28) environment variable
 - [ARES::ENV::`%ARES_VERSION`](src/include/core_sys.cpp#L25-26) : ARES_VERSION now holds a more detailed ARES version string (Default ARES Version + BRANCH). *TWEAK
 - [ARES::ENV::`%ARES_RELEASE`](src/include/core_sys.cpp#L26-27) : ARES_RELEASE Environment holds a string for Release No and Release Date. *NEW
-___
-___
-### 0.0.14-alpha (Patch 1 - 2026-05-17 6:00 AM [PDT] ) changes:
+#### 0.0.14-alpha (Patch 1 - 2026-05-17 6:00 AM [PDT] ) changes:
 Added [`\@CEL`](src/include/getErrors.cpp#L21-32) command for clearing error logs.
 
 Added more "Quick Start" commands on ["Start Message"](src/include/std_glbl.hpp#L127-142)
 
 Minor patch on [get_self_path()](src/include/get_self_path.cpp#L16-61) method to ensure safe fallbacks on other platforms.
-___
-### 0.0.14-Alpha (Patch 2 - 2026-06-9 6:16 PM [PDT]) changes:
+#### 0.0.14-Alpha (Patch 2 - 2026-06-9 6:16 PM [PDT]) changes:
 
 - Added required command [`\@DCD`](src/include/fs_ops.cpp#L16-20) including a new global state set on Init (Initializes the "current dir" on start, to avoid empty returns.)
 
@@ -134,11 +131,23 @@ ___
 - AEX Parser Version changed, please update your scripts (Updated for Parity reasons.)
 
 - Small commenting in codebase.
-
 ___
 
+### 0.0.15-Alpha Release 1 2026-12-01 10:20PM [PDT] Changes:
+- Added Registering of Compile Time Modules into a RTE Subscriber(Per-APOSI-1.1;RTE.v.RTL)
+- Modified [net.cpp](src/include/net.cpp), [ares.cpp](src/include/modules/AEX/ares.cpp) and [core_sys.cpp](src/include/core_sys.cpp) to accomodate the new subscribing system.
+- Commented out hardcoded HELP messages(in favor for RTE Help Messasges.)
+- Bumped version, as mayor System changes were made, AEX Version remains the same, only Shell Base version was changed.
+- Added support for `prompt` customization via `%HOME/System/Programs/ARES/prompt`(*Plaintext* )
+#### 0.0.15-Alpha Release 1 - Patch 1:
+
+Small string concatenation issue with previously made accomodations, C++ compileer assumptions clashing with code LDS LLCreadability.
+
+___
 # Untagged:
 - Fixed Make Flags for Modules (Now AEX Module requires a Compiler Definition to be included.)
+- Fixed flags for `ALLWMOD` target in [Makefile](Makefile).
+- Copyright Line Update(Against old name `LDS LLC` to new `LDST Softworks`.)
 
 **And so much more!**
 ___

@@ -68,7 +68,7 @@ std::unordered_map<std::string, std::string> HELP_DB = {
     {"\\VERSION",
      "ARES MONITOR VERSION:" + ARES_VERSION + "\nRelease:" + ARES_RELEASE +
          "\nAnti-POSIX System Interface Version: LDS_APOSI STD0.0.1\n\n"
-         "\tCopyright (c) 2025 Lilly Aizawa and LDS LLC. All rights reserved."},
+         "\tCopyright (c) 2026 Lilly Aizawa and LDST Softworks. All rights reserved."},
     {"\\APOSI",
      "Anti-POSIX System Interface - A command line standard for the ARES "
      "Monitor with strong Syntax Types.\n\n"
@@ -79,7 +79,7 @@ std::unordered_map<std::string, std::string> HELP_DB = {
      "\033]8;;https://softworks.aizawallc.org/APOSI/\033\\LDS APOSI "
      "Documentation\033]8;;\033\\\n"
      "for detailed information about this standard.\n"
-     "\n\n\tCopyright (c) 2025 Lilly Aizawa and LDS LLC. All rights reserved."},
+     "\n\n\tCopyright (c) 2026 Lilly Aizawa and LDST Softworks. All rights reserved."},
     {"\\ARES",
      "ARES Monitor - An purposefully non-POSIX compliant Monitor for macOS and "
      "Linux developed by Lilly Aizawa under the LDS Softworks LLC brand.\n\n"
