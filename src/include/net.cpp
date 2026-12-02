@@ -42,20 +42,9 @@ using namespace ARES::RTE;
 // Namespace scope can only hold declarations, so the registration runs as a
 // static initializer (before main, therefore before init_system() reads the map). this is a small bugfix from an issue i had with the way c++ handles initializers and assignation.
 [[maybe_unused]] static const bool nutils_help_registered = []() {
-  ARES::RTE::RegisterCommands.emplace("\\@REACH"  , "Usage: \\@REACH <\"url\"> "
-                                                  + "[GET|POST|PUT|PATCH|DELETE] "
-                                                  + "[FROM <\"data\"|@file>] [INTO <\"file\">] "
-                                                  + "[REDIRECT] [DISCARD] [VERBOSE]"
-                                                  + " - Pings a URL or IP address to check its reachability."
-                                      );
-  ARES::RTE::RegisterCommands.emplace("\\@REQUEST", "Usage: \\@REQUEST <\"url\">"
-                                                  + "[GET|POST|PUT|PATCH|DELETE] [FROM <\"data\"|@file>]"
-                                                  +" [INTO <\"file\">] [REDIRECT] [DISCARD] [VERBOSE] "
-                                                  + "- Sends an HTTP request to a specified URL and displays the response."
-                                      );
-  ARES::RTE::RegisterCommands.emplace("\\@FETCH"  , "Usage: \\@FETCH <\"url\"> [TO <\"file\">] "
-                                                  + "[VERBOSE] - Fetches content from a specified URL and displays it."
-                                      );
+  ARES::RTE::RegisterCommands.emplace("\\@REACH", "Usage: \\@REACH <\"url\">[GET|POST|PUT|PATCH|DELETE] [FROM <\"data\"|@file>] [INTO <\"file\">] [REDIRECT] [DISCARD] [VERBOSE] - Pings a URL or IP address to check its reachability.");
+  ARES::RTE::RegisterCommands.emplace("\\@REQUEST", "Usage: \\@REQUEST <\"url\"> [GET|POST|PUT|PATCH|DELETE] [FROM <\"data\"|@file>] [INTO <\"file\">] [REDIRECT] [DISCARD] [VERBOSE] - Sends an HTTP request to a specified URL and displays the response.");
+  ARES::RTE::RegisterCommands.emplace("\\@FETCH", "Usage: \\@FETCH <\"url\"> [TO <\"file\">] [VERBOSE] - Fetches content from a specified URL and displays it.");
   return true;
 }();
 

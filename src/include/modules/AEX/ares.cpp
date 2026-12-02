@@ -14,9 +14,7 @@ namespace AEX {
 
   // Register the \@AEX command in the ARES::RTE::ENV::RegisterCommands map for help documentation.
   [[maybe_unused]] static const bool aex_help_registered = []() {
-    ARES::RTE::RegisterCommands.emplace("\\@AEX"  , "Usage: \\@AEX <\"script.ares\"> <TIMES <n>>"
-                                                  + " - Executes an ARES (A)utomation (EX)ecution script with built-in syntax."
-                                                  + " made for automation and scripting."
+    ARES::RTE::RegisterCommands.emplace("\\@AEX"  , "Usage: \\@AEX <\"script.ares\"> <TIMES <n>> - Executes an ARES (A)utomation (EX)ecution script with built-in syntax. made for automation and scripting."
                                         );
     return true;
   }();
