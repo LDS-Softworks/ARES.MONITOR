@@ -91,8 +91,10 @@ namespace ARES{
         extern void clearTerminalContents(const std::vector<std::string> &args);
         // IO::FileOperations
         extern void handle_replace(const std::vector<std::string> &args);
-        namespace FileOperations {
 
+        // PCD: Print Current Directory
+        extern void handle_pcd(const std::vector<std::string> &args);
+        namespace FileOperations {
             // Directory Listing and workspace
             extern void handle_cwd(const std::vector<std::string> &args);
             extern void handle_ldc(const std::vector<std::string> &args);
@@ -205,7 +207,8 @@ std::unordered_map<std::string, CommandFunc> commands = {
     // CEL is for "Clear Errors Log". very self explanatory.
     // This command clears all previous errors from the session errors log. so you don't end up with 4GB of Errors in your memory if you keep fucking up and not reading the damn docs.
     // READ THE DOCS!!. -- Liliana Aizawa @ LDS Softworks LLC.
-    {"\\@CEL", ARES::RTE::ENV::handle_cel}
+    {"\\@CEL", ARES::RTE::ENV::handle_cel},
+    {"\\@PCD", ARES::IO::handle_pcd}
     };
     }
 } // namespace ARES

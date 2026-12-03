@@ -26,7 +26,7 @@ namespace ARES {
 
             std::cout << "[ARESCRIPT:FORMATTER]:[V:" << arescript_version
                       << "]:[REV:" << arescript_rev << "]" << std::endl;
-        
+
             // ==============================
             // Phase 0: Open Script
             // ==============================

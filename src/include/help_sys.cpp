@@ -21,8 +21,10 @@ std::unordered_map<std::string, std::string> HELP_DB = {
      "Usage: \\@HLT - Terminates session and prints the session error log."},
     {"\\@CWD", "Usage: \\@CWD <\"path\"> - Changes current working directory "
                "using fs::path."},
-    {"\\@LDC", "Usage: \\@LDC [\"path\"] - Lists directory contents with "
-               "[F]ile/[D]irectory tags."},
+    {"\\@LDC", "Usage: \\@LDC [\"path\"] [\\HIDDEN] - Lists directory contents with "
+               "[F]ile/[D]irectory tags. If no path is provided, lists current working directory. If \\HIDDEN is provided, shows hidden files.\n"
+               "\t\tNote: Hidden files are not included \\@LDC's output by default."
+              },
     {"\\@CREATE", "Usage: \\@CREATE [FILE <\"name\"> [WITH <\"content\">] | "
                   "DIR <\"name\"> | DIR STRUCTURE <\"path\">]"},
     {"\\@DELETE", "Usage: \\@DELETE [FILE <\"name\"> | DIR [RECURSIVELY] "
@@ -144,6 +146,8 @@ void handle_help(const std::vector<std::string> &args) {
     } else {
       std::cout << "[HELP]:[4083]:[UNKNOWN_COMMAND_HELP] " << args[1]
                 << std::endl;
+      session_errors.push_back(
+          "[HELP]:[4083]:[UNKNOWN_COMMAND_HELP] " + args[1]);
     }
     return;
   }

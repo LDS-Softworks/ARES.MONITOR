@@ -3,6 +3,7 @@
 #include "shell.hpp"
 #include "include/std_glbl.hpp"
 #include <algorithm>
+#include <csignal>
 #include <string>
 namespace ARES {
   namespace IO {
@@ -16,6 +17,11 @@ namespace ARES {
 // ovbious main entry point. we might or might not need this... just saying, i
 // is very self-explanatory.
 int main(int argc, char *argv[]) {
+  /*
+    Use std::signal to ignore SIGINT(CTRL+C), used to keep the shell running even if user tries to terminate a RUNNING PROGRAM using CTRL+C.
+    STD:SIGNAL is documented at: https://en.cppreference.com/c/program/signal (Dunno if this is the best reference, but, it works.)
+  */
+  std::signal(SIGINT, SIG_IGN); // Ignore Ctrl+C to prevent accidental termination of the shell.
   /*
    Initialize all internal variables, environment, and GEPs...
    this used to run depending on the casecall, but, Shell Modifiers shouldn't really affect, we want these to be loaded regardless.
@@ -46,8 +52,13 @@ int main(int argc, char *argv[]) {
 
         return last_error_code;
     }
-    // Deadbrain simple checking for the quiet flag.
-  if ((argc > 1 && (std::string(argv[1]) == "\\QUIET" || std::string(argv[1]) == "-q")) || fs::exists(ARES::RTE::ENV::internal_vars["HOME"]+"/.QUIET")) {
+
+  // Deadbrain simple checking for the quiet flag.
+  if (
+       (argc > 1 && (std::string(argv[1]) == "\\QUIET"              // Check for the `\QUIET` flag.
+    || std::string(argv[1]) == "-q"))                               // Check for its UNIX equivalent `-q` flag.
+    || fs::exists(ARES::RTE::ENV::internal_vars["HOME"]+"/.QUIET")  // Permanent quieting.
+  ) {
     // I compressed this into a single line... because i disliked the code clutter of 100 if checks for the same shit.
     // Now it all checks for either flags, or the file in a single if check, if any of those return true, we skip the help message, which is a bit of the point of
     // the quiet flag anyways.
@@ -75,7 +86,6 @@ int main(int argc, char *argv[]) {
   }
   const fs::path default_prompt_file = fs::path(ARES::RTE::ENV::internal_vars["HOME"]) / "System/Programs/ARES/prompt";
   while (true) {
-    // debug print.
     std::string prompt = "ARES &> "; // default prompt, if no prompt file is found.
     // printf("Checking for prompt file at: %s\n", default_prompt_file.string().c_str());
     if (fs::exists(default_prompt_file)) {

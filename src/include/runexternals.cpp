@@ -175,7 +175,6 @@ std::string execute_inline(
     return output;
 }
 
-
 // Handler for \@EXEC <command>, same as @. they do the same thing, just
 // different prefixes.
 void handle_exec(const std::vector<std::string> &args)

@@ -15,6 +15,31 @@ namespace ARES
     {
     namespace FileOperations
     {
+
+      /*
+        HVNK Path Translation Logic(In case you wanna use namespaced HVNK Paths instead of standard UNIX paths.)
+        HVNK Path Format: <ns>:\\<path>\<to>\<file>
+        Example:
+          VFS:\\usr\local\bin\binary
+
+        Example of HVNK Native Files:
+          USER:\\Documents\MyDoc\
+                .\type [Content: mime/type]
+                .\encoding [Content: encoding type(UTF-8, UTF-16, etc.)]
+                .\language [Content: language code(ISO 639-1/ISO 639-2/UTF-8.jp_JP, etc.)]
+                .\content [Content: "Actual file content"]
+                .\metadata [Content: field=value\nfield2=value2\n...]
+                .\owner [Content: username]
+                .\world_permissions [Content: user:group=<permission value>\nuser2:group2=<permission value>\n...]
+      */
+      #ifdef __OP_HVNK_NS
+      // MARK: - Translate HVNK Paths to UNIX Paths.
+      void hvnk2unix(std::filesystem::path &hvnk_ns_path){
+        // Work in progress.
+        // Placeholder for future implementation of a HVNK 2 UNIX Path Translation function.
+      }
+      #endif
+
       // MARK: - Create File/Directory Logic
       // Logic for @CREATE
       void handle_create(const std::vector<std::string> &args)
@@ -137,25 +162,51 @@ namespace ARES
     }
   }
 
-    // MARK: - List Directory Contents Logic
-    // Logic for @LDC [Path]
+    /**
+     * @brief Logic for \@LDC [Path][\HIDDEN]. Lists the contents of a directory, optionally showing hidden files.
+     * @param args A vector of strings containing the command arguments.
+     *             args[0] is the command itself, args[1] is the optional
+     *             directory path(or "\HIDDEN" flag), and args[2] can be "\HIDDEN" flag.
+     *             If no path is provided, the current working directory is used.
+     *             If "\HIDDEN" is provided, hidden files (those starting with a dot) will be included in the listing.
+     * @warning Ensure that the provided path exists and is a directory. If the path does not exist, an error message will be printed and the session error log will be updated.
+     */
     void handle_ldc(const std::vector<std::string> &args)
     {
+      bool show_hidden = false;
       // Explicitly cast args[1] to fs::path to resolve compiler ambiguity
       fs::path target_path =
-          (args.size() > 1) ? fs::path(args[1]) : fs::current_path();
-    
+          (
+            args.size() > 1 // Check if we have a second argument
+            && args[1] != "\\HIDDEN" // Ensure we don't treat \HIDDEN as a path when we have a second argument.
+          ) ? fs::path(args[1]) : fs::current_path(); // Set the target path to the provided argument or current working directory if none is provided.
+        // If we have a second/third argument and it's "\HIDDEN", set show_hidden to true
+        if (args.size() > 2 && // If args are bigger than 2.
+        (   args[1] == "\\HIDDEN" // Check if the second argument is \HIDDEN
+         || args[2] == "\\HIDDEN" // Or if the third argument is \HIDDEN
+        )
+        ) {
+          show_hidden = true; // And flip the bit. This simply tells the program to show hidden files in the listing.
+        }
       if (!fs::exists(target_path)) {
         std::cerr << "[4043]:[PATH_NOT_FOUND] " << target_path << std::endl;
         session_errors.push_back("[LDC]: [Target entry does NOT exist]");
         return;
       }
-    
+
       std::cout << "[LISTING]: " << fs::absolute(target_path) << "\n";
       std::cout << "------------------------------------------\n";
     for (const auto &entry : fs::directory_iterator(target_path)) {
       try {
+        // Tiny check for dotfiles/hidden files. Anything starting with a DOT is a hidden file in UNIX Systems(HVNK is a bit different thanks to HKINS, but this is for now only on UNIX.)
+          if (
+            !show_hidden /* Check the boolean flag(false check) */ && entry.path().filename().string()[0] == '.' // Compare the first character of the filename to a DOT(.) character.
+          ) {
+            // If it is a (.)DOT file/dir. Skip it, we don't wanna show it.
+            continue; // Skip hidden files if not showing them
+          }
 
+          // Otherwise, print the entry with type and size information normally.
           std::string type_label = entry.is_directory() ? "[D] " : "[F] ";
           std::string size_info = "<DIR>";
 
@@ -199,6 +250,23 @@ namespace ARES
     }
 
       std::cout << "------------------------------------------" << std::endl;
+    }
+  }
+
+  /**
+   * @brief Logic for \@PCD. Prints the current working directory.
+   * @param args A vector of strings containing the command arguments.
+   *             args[0] is the command itself. No additional arguments are required for this command, but CLANG++ complains if you don't use the parameter... so we just have a unused var.
+   */
+  void handle_pcd(const std::vector<std::string> &args){
+    auto unused = args[0]; // Unused parameter, just to avoid compiler warnings.
+    auto current_path = fs::current_path().string(); // Get the current working directory using std::filesystem
+    // VERY rare edge case where the current working directory might be NULL or empty. This can happen if the directory was deleted while the program was still running, or if the program was started in a non-existent directory.
+    if (current_path.empty()) {
+      std::cerr << "[4043]:[PATH_NOT_FOUND] Current working directory is empty." << "\r\0\n";
+      session_errors.push_back("[PCD]:[Current Working Directory Not Found or Empty (Possibly Deleted while Still In Use, use \\@CWD to change to a valid directory)]");
+    } else {
+      std::cout << "Current Working Directory: " << current_path << "\r\0\n" << std::endl;
     }
   }
 }
