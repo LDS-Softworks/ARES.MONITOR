@@ -4,9 +4,14 @@
 #include <ostream>
 #include <sys/utsname.h>
 
+// macOS does not declare `environ` in its headers, and it is not usable from
+// dylibs/bundles. _NSGetEnviron() (<crt_externs.h>) is Apple's documented way to read it.
 #ifdef __APPLE__
-// Include the FUCKING environment parsing, because my ass forgot to do this on apple hosts and compiling breaks without this.
-#include "boost/process/v2/detail/environment_posix.hpp"
+  #include <crt_externs.h>
+  static inline char **ares_environ() { return *_NSGetEnviron(); }
+#else
+  extern char **environ;
+  static inline char **ares_environ() { return environ; }
 #endif
 #include "get_self_path.cpp"
 namespace ARES {
@@ -21,7 +26,7 @@ namespace CORE {
    */
 void init_system()
 {
-  for (char **env = environ; *env != nullptr; env++) {
+  for (char **env = ares_environ(); *env != nullptr; env++) {
     std::string entry(*env);
     size_t pos = entry.find('=');
     if (pos != std::string::npos) {

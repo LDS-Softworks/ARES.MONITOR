@@ -8,12 +8,16 @@
 namespace ARES {
   namespace IO {
     void clearTerminalContents(const std::vector<std::string>& args){
-      printf ("\033[2J\033[3J\033[H");
+      printf ("\033[2J\033[3J\033[H"); /*
+      Nuke Everything in the CLI's Backtrace
+      Behavior Flag: macOS Saves backtrace even when you clear the screen in some cases
+      Now it shouldn't :3
+
+      - リリアナ影月相澤李月
+      */
     }
   }
 }
-// Normal Standalone workings, this affects only if you are building ARES as a WMF Module for LDSTS' Window Markup Format.
-#ifndef __SELF_LIBARES
 // ovbious main entry point. we might or might not need this... just saying, i
 // is very self-explanatory.
 int main(int argc, char *argv[]) {
@@ -21,6 +25,9 @@ int main(int argc, char *argv[]) {
     Use std::signal to ignore SIGINT(CTRL+C), used to keep the shell running even if user tries to terminate a RUNNING PROGRAM using CTRL+C.
     STD:SIGNAL is documented at: https://en.cppreference.com/c/program/signal (Dunno if this is the best reference, but, it works.)
   */
+
+  // Behavior Flag: This SOMEHOW Also works on OSX... which to me is interesting.
+  // - リリアナ相澤影月李月
   std::signal(SIGINT, SIG_IGN); // Ignore Ctrl+C to prevent accidental termination of the shell.
   /*
    Initialize all internal variables, environment, and GEPs...
@@ -160,39 +167,5 @@ int main(int argc, char *argv[]) {
   }
   return 0;
 }
-#endif
 
-#ifdef __SELF_LIBARES
-#include <vector>
-namespace WMF::Module::AEX {
-  using namespace ARES::MODULES;
-  void *executeAEXInline(
-    std::stringstream *wmfConvertedFile /*
-      Takes a stream of data for parsing, this so we can execute AEX instructions in Window Markup Format as a Interaction Format alongside
-      WMF Visual Scripting.
-    */
-    ) {
-    // Initialize the environment variables required by AEX.
-    ARES::CORE::init_system();
-
-    // Still in the works. DO NOT compile against libares, as libares is not yet a working library.
-    // Placeholder for future implementation of AEX inside WMF.
-
-  }
-
-  // Same as above, but takes a file path instead.
-  void *executeAEXInline(
-    fs::path pathToFile /*
-      Takes a file for parsing. AEX takes a file anyways, so we skip the whole complex InLine Parsing.
-    */
-    ) {
-    ARES::CORE::init_system();
-
-    // Compose the arguments for AEX. AEX needs a file path anyways, so, all we do is pass the path as is.
-    std::vector<std::string> args;
-    args.push_back((std::string)pathToFile);
-    ARES::MODULES::AEX::execute_Ares_Automation(args);
-  }
-
-}
-#endif
+// - リリアナ相澤影月李月＠LDSTソフトヲルクス　ー　私の人生だキライ:’）

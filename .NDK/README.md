@@ -21,3 +21,11 @@ Must be kept in mind, that the Android NDK, as well as other products Under Goog
 
 The ARES and APOSI-STD are under the MIT License.
 And these Projects are independant from Google's GPL License Terms and clausules.
+
+> Note:
+>
+> NDK Targets for Google Platforms require Manual CMakeLists.txt editing when doing this on Darwin, and it is NOT recommended.
+>
+> Please think on this before working with Android (Message shown for tag:"darwin/OSX"@github)
+>
+> - リリアナ影月藍澤李月 : Project Maintainer

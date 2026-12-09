@@ -1,8 +1,8 @@
+#!/usr/bin/env bash
 # 
 #   Helpers/macinstall.sh
 # helper script to copy files locally to a $PATH available directory to $USER.
 # 
-#!/usr/bin/env bash
 
 # Define binaries and install directory.
 BINARY_X86="bin/ARES.MON.MACOS_x64"

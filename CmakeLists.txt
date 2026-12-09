@@ -1,0 +1,49 @@
+cmake_minimum_required(VERSION 3.31)
+project(ARES LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+#  Output 
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+file(MAKE_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+
+#  OpenSSL (MacPorts keeps it in /opt/local, so default to that if unset. If you don't use MacPorts' OpenSSL, define it with `-DOPENSSL_ROOT_DIR=/pat/to/openssl/dir`)
+if(APPLE AND NOT DEFINED OPENSSL_ROOT_DIR AND IS_DIRECTORY /opt/local)
+  set(OPENSSL_ROOT_DIR /opt/local)
+endif()
+find_package(OpenSSL REQUIRED)
+
+#  Sources
+file(GLOB ARES_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+
+#  Includes
+set(ARES_INCLUDE_DIRS
+    "${CMAKE_SOURCE_DIR}/src/include"
+    "${CMAKE_SOURCE_DIR}/src/include/modules/transcript")
+file(GLOB _inc_entries LIST_DIRECTORIES true CONFIGURE_DEPENDS
+     "${CMAKE_SOURCE_DIR}/src/include/*")
+foreach(entry IN LISTS _inc_entries)
+  if(IS_DIRECTORY "${entry}")
+    list(APPEND ARES_INCLUDE_DIRS "${entry}")
+  endif()
+endforeach()
+
+add_executable(shell ${ARES_SOURCES})
+set_target_properties(shell PROPERTIES OUTPUT_NAME "ARES.MON.MACOS_x64")
+target_include_directories(shell PRIVATE ${ARES_INCLUDE_DIRS})
+target_link_libraries(shell PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+
+#  Modules: each one is a -D__MODULE_<NAME> define, like on the old Makefile 
+# To add a module later, add its name to this list. (Same as you define it on your plugin modules.)
+set(ARES_MODULES AEX ASC NUTILS)
+
+option(ARES_ALL_MODULES "Build every module (Makefile: ALLWMOD)" OFF)
+foreach(mod IN LISTS ARES_MODULES)
+  option(ARES_MODULE_${mod} "Build the ${mod} module (-D__MODULE_${mod})" OFF)
+  if(ARES_ALL_MODULES OR ARES_MODULE_${mod})
+    target_compile_definitions(shell PRIVATE __MODULE_${mod})
+    message(STATUS "ARES module enabled: ${mod}")
+  endif()
+endforeach()

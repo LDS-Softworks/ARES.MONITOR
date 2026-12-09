@@ -14,9 +14,9 @@
 #define STD_GLBL_HPP
 
 // Version information.
-const std::string ARES_VERSION = "0.0.15-alpha";
+const std::string ARES_VERSION = "0.0.15-alpha-darwin";
 const std::string ARES_RELEASE = "R1";
-const std::string RELEASE_DATE = "2026-12-01";
+const std::string RELEASE_DATE = "2026-12-08";
 const std::string BRANCH = "STABLE";
 
 #include <termios.h>

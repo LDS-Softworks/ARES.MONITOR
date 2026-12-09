@@ -1,15 +1,18 @@
 #pragma once
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
 
-#ifdef __linux__
-// Linux Only Headers.
+// POSIX networking + OpenSSL. Same headers on macOS and Linux.
+// On macOS, OpenSSL comes from MacPorts (/opt/local) and CMake adds the
+// include/link paths through the OpenSSL::SSL / OpenSSL::Crypto targets.
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -18,11 +21,10 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
-#endif
 
 /**
  * @brief LDS Network Utilities for ARES.MONITOR
- * @note  Command implementations are Linux-only. Requires -lssl -lcrypto.
+ * @note  Command implementations are POSIX (macOS + Linux). Requires -lssl -lcrypto.
  *        The namespace is always visible to all targets so the shell.cpp
  *        command map can reference it without ifdef guards at the call site.
  */
@@ -36,9 +38,6 @@ namespace MODULES::NETWORK {
 #ifdef __MODULE_NUTILS
 using namespace ARES;
 using namespace ARES::CORE::HELP;
-// this kinda doesn't work on macOS Yet... and you kinda don't wanna remove this ifdef... just saying...
-#ifdef __linux__
-using namespace ARES::RTE;
 // Namespace scope can only hold declarations, so the registration runs as a
 // static initializer (before main, therefore before init_system() reads the map). this is a small bugfix from an issue i had with the way c++ handles initializers and assignation.
 [[maybe_unused]] static const bool nutils_help_registered = []() {
@@ -66,6 +65,8 @@ struct HTTPResponse {
   long long response_ms = 0;
   long long dl_ms = 0;
 };
+
+using namespace ARES::RTE;
 
 static bool parse_url(const std::string &url, ParsedURL &out) {
   out = {};
@@ -101,6 +102,15 @@ static int connect_to(const std::string &host, const std::string &port) {
     fd = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
     if (fd < 0)
       continue;
+// macOS Specific: A write to a socket the peer already closed raises SIGPIPE and kills
+// the whole shell on macOS. SO_NOSIGPIPE turns that into a normal EPIPE error
+// instead. Linux has no SO_NOSIGPIPE, so the #ifdef is a feature check, not a platform check.
+#ifdef SO_NOSIGPIPE
+    {
+      int on = 1;
+      setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+    }
+#endif
     if (connect(fd, p->ai_addr, p->ai_addrlen) == 0)
       break;
     close(fd);
@@ -117,7 +127,7 @@ static std::string build_request(const std::string &method,
   std::ostringstream req;
   req << method << " " << url.path << " HTTP/1.1\r\n";
   req << "Host: " << url.host << "\r\n";
-  req << "User-Agent: ARES.MONITOR/NET\r\n";
+  req << "User-Agent: ARES.MONITOR/NET Darwin/OSX\r\n"; // Let everyone know you are both using ARES and that your PC is a fucking unicorn of C++ development. I hate my life so much. - Liliana Kagetsuki Aizawa Rigetsu
   req << "Connection: close\r\n";
   if (!body.empty()) {
     req << "Content-Type: "
@@ -129,7 +139,7 @@ static std::string build_request(const std::string &method,
   return req.str();
 }
 
-// ── Chunked transfer decode ──────────────────────────────────────────────────
+// Chunked transfer decode
 // Strips Transfer-Encoding: chunked framing. Returns clean body.
 // If body is not chunked or is malformed, returns input unchanged.
 
@@ -161,7 +171,7 @@ static std::string decode_chunked(const std::string &raw) {
   return out.empty() ? raw : out;
 }
 
-// ── Response parser ──────────────────────────────────────────────────────────
+// Response parser
 
 static HTTPResponse parse_response(const std::string &raw, long long ping_ms,
                                    long long response_ms, long long dl_ms) {
@@ -213,7 +223,7 @@ static HTTPResponse parse_response(const std::string &raw, long long ping_ms,
   return r;
 }
 
-// ── Core send/receive (plain + TLS) ─────────────────────────────────────────
+// Core send/receive (plain + TLS)
 
 static bool do_request(const ParsedURL &url, const std::string &method,
                        const std::string &mime_type, const std::string &body,
@@ -342,7 +352,7 @@ static bool do_request(const ParsedURL &url, const std::string &method,
   return true;
 }
 
-// ── Output printer ───────────────────────────────────────────────────────────
+// Output printer
 
 // mime_base strips charset and params: "text/html; charset=utf-8" ->
 // "text/html"
@@ -390,7 +400,7 @@ static void print_response(const HTTPResponse &r,
            r.content_type.empty() ? "unknown" : r.content_type.c_str());
 }
 
-// ── Argument helpers ─────────────────────────────────────────────────────────
+// Argument helpers
 
 static std::string get_flag_value(const std::vector<std::string> &args,
                                   const std::string &flag) {
@@ -399,13 +409,14 @@ static std::string get_flag_value(const std::vector<std::string> &args,
       return args[i + 1];
   return "";
 }
-// ── \@REQUEST ────────────────────────────────────────────────────────────────
-//
+
 //   \@REQUEST HTTP "<url>" [\033XPECT "<code>"] [\WITH-DATA "<mime/type>"]
 //   [VERBOSE]
 //
 void handle_networkRequest(const std::vector<std::string> &args) {
-  if (args.size() < 2) {
+  // [fix] The URL is read from args[2] below, so the check must be < 3. With
+  // the old "< 2", a call with exactly two args read past the end of the vector.
+  if (args.size() < 3) {
     session_errors.push_back(
         "[NET:'\\@REQUEST' MISSING ARGS]:['\\@REQUEST':\"Expected HTTP <url>\" "
         "- \"SYNTAX\"]");
@@ -451,8 +462,6 @@ void handle_networkRequest(const std::vector<std::string> &args) {
   }
 }
 
-// ── \@FETCH ──────────────────────────────────────────────────────────────────
-//
 //   \@FETCH FROM "<url>" TO "<path>" [VERBOSE]
 //
 void handle_networkContentFetch(const std::vector<std::string> &args) {
@@ -517,8 +526,6 @@ void handle_networkContentFetch(const std::vector<std::string> &args) {
            to_path.c_str());
 }
 
-// ── \@REACH ──────────────────────────────────────────────────────────────────
-//
 //   \@REACH TO "<url>" <GET|POST|PUT|PATCH|DELETE> [FROM "<data|@file>"] [INTO
 //   "<file>"] [REDIRECT] [DISCARD] [VERBOSE]
 //
@@ -642,7 +649,6 @@ void handle_networkPing(const std::vector<std::string> &args) {
   }
 }
 
-#endif // __linux__
 #endif // __MODULE_NUTILS
 } // namespace MODULES::NETWORK
 } // namespace ARES

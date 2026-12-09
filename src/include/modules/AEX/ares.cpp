@@ -19,10 +19,10 @@ namespace AEX {
     return true;
   }();
 
-  std::string parserV = "0.0.14-alpha"; // AEX Preinit Feature Implementation version.
-  // BEFORE: 0.0.13-alpha
-  // AFTER : 0.0.14-alpha
-  std::string parser_rev = "2026-09-04"; // YY-MM-DD, i finally explained my fucking date format. apparently miracles happen.
+  std::string parserV = "0.0.14-alpha-darwin"; // AEX Preinit Feature Implementation version.
+  // BEFORE: 0.0.14-alpha >> For Linux(LYNX)/Darwin(OSX)
+  // AFTER : 0.0.14-alpha-darwin >> Specific for Darwin(OSX)
+  std::string parser_rev = "2026-12-08"; // YY-MM-DD, i finally explained my fucking date format. apparently miracles happen.
 
 // External tokenizer
     extern std::vector<std::string> smart_tokenize(const std::string &input);

@@ -1,4 +1,3 @@
-*.txt
 Test/
 *.log
 *.out
@@ -21,3 +20,6 @@ targets
 big*
 *.zip
 *.tar.*
+build
+*/CMake*
+*/cmake*

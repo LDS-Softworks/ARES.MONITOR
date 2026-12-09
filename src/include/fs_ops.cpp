@@ -1,11 +1,13 @@
 
 // for FS stuff.
 #include "std_glbl.hpp"
+#include <sstream>
+#include <iomanip>
+#include <iostream>
 #include <filesystem>
 #include <iomanip> // For pretty alignment
 #include <string>
 #include <vector>
-#include <iostream>
 
 namespace fs = std::filesystem;
 
