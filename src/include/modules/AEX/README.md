@@ -34,8 +34,8 @@ AEX Provides SEVERAL "Operands" from the GCOO Type such as:
     \#INTO "something.ares" PUT "\@WRITE 'Something Cool from %SHELL '"
 ```
 - `\#BLOCK` : BLOCK is a way to define LONG Block successions, this allows you to properly bring longform content(such as scripts, data types, HTML Files, Bash additions, etc) to ARES, allowing you to define longform content(and its reference environment variable) before writing.
+`\#BLOCK`'s symtax reads as follows:
 ```ares script
-    \#BLOCK's symtax reads as follows
     \#BLOCK coolName LINES 4
     some
     good

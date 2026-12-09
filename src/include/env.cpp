@@ -54,11 +54,13 @@ void handle_env(const std::vector<std::string> &args) {
   const std::string &name = args[1];
   std::string value;
 
-  if (args[2] == "\\&") {
-    // Command substitution: ENV NAME \& BINARY ARG...
+  if (args[2] == "\\&EXEC"
+    || args[2] == "\\&" // Legacy ARES ENV(EXEC) Handling, recommended to use `\&EXEC` instead, since it is more explicit.
+  ) {
+    // Command substitution: ENV NAME \&EXEC BINARY ARG...
     if (args.size() < 4) {
       session_errors.push_back(
-          "[ENV]:[Syntax Error]:: expected a binary after \\&.");
+          "[ENV]:[Syntax Error]:: expected a binary after \\&EXEC.");
       ++(*global_err_ptr);
       return;
     }
@@ -68,6 +70,36 @@ void handle_env(const std::vector<std::string> &args) {
     std::vector<std::string> subArgs(args.begin() + 4, args.end());
 
     value = ARES::RTE::EXTERNALS::execute_inline(binary, subArgs);
+  }
+  // Handler for Appending to an existing var's values.
+  else if (args[2] == "\\&APPEND") {
+    // Append to an existing var: ENV NAME \&APPEND SEP VALUE...
+    if (args.size() < 5) {
+      session_errors.push_back("[ENV]:[Syntax Error]:: \\&APPEND expects a "
+                               "separator and at least one value.");
+      ++(*global_err_ptr);
+      return;
+    }
+
+    const std::string &sep = args[3];
+
+    // Start from ARES's internal copy; if ARES has never set this name
+    // (e.g. PATH), fall back to the process environment.
+    std::string current;
+    auto it = ARES::RTE::ENV::internal_vars.find(name);
+    if (it != ARES::RTE::ENV::internal_vars.end()) {
+      current = it->second;
+    } else if (const char *inherited = getenv(name.c_str())) {
+      current = inherited;
+    }
+
+    value = current;
+    for (size_t i = 4; i < args.size(); ++i) {
+      if (!value.empty()) {
+        value += sep; // no leading separator on an empty/new var
+      }
+      value += args[i];
+    }
   } else {
     // Literal assignment: ENV NAME VALUE
     value = args[2];

@@ -119,6 +119,7 @@ namespace ARES{
             inline std::unordered_map<std::string, std::string> internal_vars;
             extern void handle_env(const std::vector<std::string> &args);
             extern void getVariables(const std::vector<std::string> &args);
+            extern void expand_variables(std::vector<std::string> &tokens);
 
             extern void handle_cel(const std::vector<std::string> &args);
         }
